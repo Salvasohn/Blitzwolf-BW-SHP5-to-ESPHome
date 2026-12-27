@@ -1,4 +1,4 @@
-name: Tag versions on master and feature branches
+name: Tag versions on main and feature branches
 
 # Tag the final feature commit when VERSION increases; never move existing tags.
 on:
