@@ -17,7 +17,7 @@ ESPHome firmware for the **BlitzWolf BW-SHP5** Wi-Fi plug (230 V socket, two USB
 
 The plug stays closed. If the new firmware cannot be reached, the fallback access point is the way back; otherwise the unit has to be opened.
 
-1. In the Tasmota console run `Backlog Status 2; Status 4; Template` and check the values against [hardware](hardware/README.md).
+1. In the Tasmota console run `Backlog Status 2; Status 4; Template` and check the values against [hardware](hardware/README.md). Note the energy total if you need it: ESPHome starts at zero.
 2. Save the Tasmota configuration (Configuration → Backup Configuration). It contains your Wi-Fi password: keep it private.
 3. Copy [`secrets.example.yaml`](esphome/secrets.example.yaml) to `esphome/secrets.yaml` and fill in real values. Check the Wi-Fi name and password twice.
 4. Build:
@@ -26,8 +26,15 @@ The plug stays closed. If the new firmware cannot be reached, the fallback acces
 esphome compile esphome/bw_shp5.yaml
 ```
 
-5. In Tasmota, choose Firmware Upgrade → file upload and select `firmware.ota.bin` from `esphome/.esphome/build/bw-shp5/.pioenvs/bw-shp5/`. With the ESPHome dashboard, use the "OTA format" download instead.
-6. If Tasmota reports too little space, install `tasmota-minimal.bin` first, or upload the gzipped `firmware.ota.bin.gz`.
+5. Compress the firmware. The plain file (about 440 KB) does not fit into the free space next to Tasmota (364 KiB on the owner's unit); compressed it is about 320 KB.
+
+```bash
+gzip -9 -k esphome/.esphome/build/bw-shp5/.pioenvs/bw-shp5/firmware.ota.bin
+```
+
+   With the ESPHome dashboard, download the "OTA format" file and compress it with gzip (on Windows, for example with 7-Zip, format gzip).
+
+6. In Tasmota, choose Firmware Upgrade → file upload and select the `.bin.gz` file.
 
 Later updates:
 

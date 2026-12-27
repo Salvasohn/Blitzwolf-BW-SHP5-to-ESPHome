@@ -1,5 +1,10 @@
 # Changelog
 
+## 00.00.03 — 2026-12-27
+
+- Record the owner's unit: ESP8285, 1 MB flash, template as expected.
+- Installation: the firmware has to be uploaded gzipped. Not yet tried.
+
 ## 00.00.02 — 2026-12-27
 
 - Fix the invalid CI workflow file.
