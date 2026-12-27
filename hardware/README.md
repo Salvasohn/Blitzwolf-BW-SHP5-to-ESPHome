@@ -1,6 +1,14 @@
 # BlitzWolf BW-SHP5 hardware
 
-Nothing here has been verified on the owner's unit yet.
+No function has been verified with ESPHome yet.
+
+## Owner's unit
+
+Reported by Tasmota 13.3.0.1 on 2026-12-27:
+
+- Module ESP8285N08, 1 MB flash, flash mode DOUT.
+- Program size 638 KiB, free 364 KiB.
+- The configured template equals the BW-SHP5 entry of [Tasmota v9.5.0](https://github.com/arendst/Tasmota/blob/v9.5.0/TEMPLATES.md): `[321,3072,320,3104,0,225,0,0,0,0,224,0,32,0]`, the same assignment as below.
 
 ## Pinout
 
@@ -27,7 +35,6 @@ From the [blakadder device notes](https://github.com/blakadder/templates/blob/ma
 
 ## Open
 
-- Module (ESP8266 or ESP8285) and flash size.
 - Which relay is which, button polarity, LED colours.
 - Meter accuracy.
 
