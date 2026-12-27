@@ -3,7 +3,7 @@
 substitutions:
   name: bw-shp5
   friendly_name: "BlitzWolf SHP5"
-  firmware_version: "00.00.01"
+  firmware_version: "00.00.02"
 
 esphome:
   name: ${name}
