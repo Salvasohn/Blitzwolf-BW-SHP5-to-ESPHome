@@ -1,5 +1,9 @@
 # Changelog
 
+## 00.00.02 — 2026-12-27
+
+- Fix the invalid CI workflow file.
+
 ## 00.00.01 — 2026-12-27
 
 - Initial setup: repository rules and agent roles from ShellyButton1-Dev, CI, version tagging.
