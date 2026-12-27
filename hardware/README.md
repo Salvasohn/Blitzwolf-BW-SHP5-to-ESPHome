@@ -1,0 +1,36 @@
+# BlitzWolf BW-SHP5 hardware
+
+Nothing here has been verified on the owner's unit yet.
+
+## Pinout
+
+From the Tasmota template `{"NAME":"SHP5","GPIO":[57,145,56,146,0,22,0,0,0,0,21,0,17],"FLAG":0,"BASE":18}`
+([Tasmota TEMPLATES.md, v8.5.1](https://github.com/arendst/Tasmota/blob/v8.5.1/TEMPLATES.md)):
+
+| GPIO | Function |
+| --- | --- |
+| 0 | LED 2, inverted |
+| 1 | power meter TX (unused here) |
+| 2 | LED 1, inverted |
+| 3 | power meter RX |
+| 5 | relay 2 (USB) |
+| 14 | relay 1 (socket) |
+| 16 | button |
+
+## Notes
+
+From the [blakadder device notes](https://github.com/blakadder/templates/blob/master/_templates/blitzwolf_SHP5):
+
+- The meter is an HLW8032, which Tasmota drives as CSE7766 (4800 baud, even parity).
+- The meter reports invalid readings below 5 W.
+- Serial logging conflicts with the meter and can cause a boot loop.
+
+## Open
+
+- Module (ESP8266 or ESP8285) and flash size.
+- Which relay is which, button polarity, LED colours.
+- Meter accuracy.
+
+## Safety
+
+The plug carries 230 V, and the low-voltage side must be treated as live. Never connect a serial adapter while it is plugged in.

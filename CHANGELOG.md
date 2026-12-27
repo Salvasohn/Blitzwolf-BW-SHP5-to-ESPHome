@@ -1,0 +1,6 @@
+# Changelog
+
+## 00.00.01 — 2026-12-27
+
+- Initial setup: repository rules and agent roles from ShellyButton1-Dev, CI, version tagging.
+- First ESPHome configuration from the Tasmota template: socket and USB relays, button, LEDs, power metering. Not yet verified on hardware.
