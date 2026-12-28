@@ -1,5 +1,9 @@
 # Changelog
 
+## 00.00.05 — 2026-12-28
+
+- Replace "Energy" with "Energy Today", "Energy Yesterday" and "Energy Total" (kWh), kept across reboots. Not yet verified on hardware.
+
 ## 00.00.04 — 2026-12-28
 
 - "ESPHome version" shows the version tag of this repository.

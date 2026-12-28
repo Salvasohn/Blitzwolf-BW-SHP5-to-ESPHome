@@ -3,7 +3,7 @@
 substitutions:
   name: bw-shp5
   friendly_name: "BlitzWolf SHP5"
-  firmware_version: "00.00.04"
+  firmware_version: "00.00.05"
 
 esphome:
   name: ${name}
@@ -16,6 +16,10 @@ esphome:
       - text_sensor.template.publish:
           id: version_text
           state: ${firmware_version}
+  # Keep the energy counters across updates and reboots.
+  on_shutdown:
+    then:
+      - script.execute: energy_save
 
 # DOUT and a 1 MB layout: works whether the module is an ESP8285 or an ESP8266.
 esp8266:
@@ -101,6 +105,75 @@ status_led:
     number: GPIO0
     inverted: true
 
+# Local midnight for "Energy Today" and "Energy Yesterday" comes from Home Assistant.
+time:
+  - platform: homeassistant
+    id: ha_time
+    on_time_sync:
+      then:
+        - script.execute: energy_day
+
+# Counters in Wh. Only the saved_* values and energy_date are written to flash.
+globals:
+  - id: energy_last
+    type: double
+    initial_value: "0"
+  - id: energy_pending
+    type: double
+    initial_value: "0"
+  - id: saved_total
+    type: double
+    restore_value: true
+    initial_value: "0"
+  - id: saved_today
+    type: double
+    restore_value: true
+    initial_value: "0"
+  - id: saved_yesterday
+    type: double
+    restore_value: true
+    initial_value: "0"
+  # Day of "today" as year * 1000 + day of year; 0 until the time is first known.
+  - id: energy_date
+    type: int
+    restore_value: true
+    initial_value: "0"
+
+script:
+  - id: energy_save
+    then:
+      - lambda: |-
+          id(saved_total) += id(energy_pending);
+          id(saved_today) += id(energy_pending);
+          id(energy_pending) = 0;
+  - id: energy_day
+    then:
+      - lambda: |-
+          auto now = id(ha_time).now();
+          if (!now.is_valid())
+            return;
+          int date = now.year * 1000 + now.day_of_year;
+          if (date == id(energy_date))
+            return;
+          if (id(energy_date) != 0) {
+            id(energy_save).execute();
+            // Noon of the previous day, safe across daylight saving changes.
+            auto before = ESPTime::from_epoch_local(now.timestamp - now.hour * 3600 - 43200);
+            bool consecutive = id(energy_date) == before.year * 1000 + before.day_of_year;
+            id(saved_yesterday) = consecutive ? id(saved_today) : 0.0;
+            id(saved_today) = 0;
+          }
+          id(energy_date) = date;
+
+interval:
+  - interval: 10s
+    then:
+      - script.execute: energy_day
+  # Flash wear: save rarely. A power cut loses at most this much energy.
+  - interval: 15min
+    then:
+      - script.execute: energy_save
+
 uart:
   rx_pin: GPIO3
   baud_rate: 4800
@@ -120,10 +193,42 @@ sensor:
       name: "Power"
       filters:
         - throttle_average: 10s
+    # Wh since boot; feeds the three energy sensors below.
     energy:
-      name: "Energy"
-      filters:
-        - throttle: 60s
+      id: energy_since_boot
+      internal: true
+      on_raw_value:
+        then:
+          - lambda: |-
+              if (x >= id(energy_last))
+                id(energy_pending) += x - id(energy_last);
+              id(energy_last) = x;
+  - platform: template
+    name: "Energy Today"
+    id: energy_today
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: 60s
+    lambda: return (id(saved_today) + id(energy_pending)) / 1000.0;
+  - platform: template
+    name: "Energy Yesterday"
+    id: energy_yesterday
+    unit_of_measurement: "kWh"
+    device_class: energy
+    accuracy_decimals: 3
+    update_interval: 60s
+    lambda: return id(saved_yesterday) / 1000.0;
+  - platform: template
+    name: "Energy Total"
+    id: energy_total
+    unit_of_measurement: "kWh"
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: 60s
+    lambda: return (id(saved_total) + id(energy_pending)) / 1000.0;
   - platform: wifi_signal
     name: "WiFi signal"
     update_interval: 60s

@@ -14,7 +14,7 @@ Installed over the air on one unit (ESP8285, 1 MB flash) that ran Tasmota 13.3.0
 | --- | --- |
 | Socket, USB | two switches; the last state is restored after a power cut |
 | Button | one press: socket; two presses: USB |
-| Metering | voltage, current, power, energy |
+| Metering | voltage, current, power; energy today, yesterday and total |
 | Offline | no reboot when Wi-Fi or Home Assistant is away; fallback access point `BW-SHP5 Setup` |
 | Version | the sensor "ESPHome version" shows the version tag of this repository |
 
@@ -71,6 +71,10 @@ In the ESPHome add-on use Install → Wirelessly, or on the command line:
 ```bash
 esphome run esphome/bw_shp5.yaml
 ```
+
+## Energy counters
+
+"Energy Today", "Energy Yesterday" and "Energy Total" are counted on the plug. The day changes at local midnight, using the time from Home Assistant; without it, "today" keeps counting. To limit flash wear the counters are saved every 15 minutes and before a restart or update, so a power cut loses at most 15 minutes. For the Home Assistant energy dashboard use "Energy Total".
 
 ## Development
 
