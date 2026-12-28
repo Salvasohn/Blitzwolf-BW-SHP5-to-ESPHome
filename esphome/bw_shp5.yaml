@@ -3,7 +3,11 @@
 substitutions:
   name: bw-shp5
   friendly_name: "BlitzWolf SHP5"
-  firmware_version: "00.00.05"
+  firmware_version: "00.00.06"
+  # Meter calibration: new factor = old factor * reference value / shown value.
+  # 1.95: the unit showed 117.9 V on a 230 V mains without it.
+  voltage_factor: "1.95"
+  current_factor: "1.0"
 
 esphome:
   name: ${name}
@@ -184,14 +188,18 @@ sensor:
     voltage:
       name: "Voltage"
       filters:
+        - multiply: ${voltage_factor}
         - throttle_average: 10s
     current:
       name: "Current"
       filters:
+        - multiply: ${current_factor}
         - throttle_average: 10s
     power:
       name: "Power"
       filters:
+        - multiply: ${voltage_factor}
+        - multiply: ${current_factor}
         - throttle_average: 10s
     # Wh since boot; feeds the three energy sensors below.
     energy:
@@ -201,7 +209,7 @@ sensor:
         then:
           - lambda: |-
               if (x >= id(energy_last))
-                id(energy_pending) += x - id(energy_last);
+                id(energy_pending) += (x - id(energy_last)) * ${voltage_factor} * ${current_factor};
               id(energy_last) = x;
   - platform: template
     name: "Energy Today"

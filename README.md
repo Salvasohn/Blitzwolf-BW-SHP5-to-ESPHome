@@ -1,12 +1,14 @@
 # BlitzWolf BW-SHP5 with ESPHome
 
+<img src="hardware/photos/bw-shp5.png" alt="BlitzWolf BW-SHP5 plug with two USB ports" width="360">
+
 ESPHome firmware for the **BlitzWolf BW-SHP5** Wi-Fi plug (EU 230 V socket, two USB ports, power metering). It can be installed over the air from Tasmota, without opening the plug. Independent community project, not affiliated with BlitzWolf.
 
 > **Mains voltage.** Use at your own risk. Never connect a serial adapter while the plug is connected to mains, see [hardware](hardware/README.md#safety).
 
 ## Status
 
-Installed over the air on one unit (ESP8285, 1 MB flash) that ran Tasmota 13.3.0.1. The pinout comes from the Tasmota template; meter accuracy has not been compared with a reference meter.
+Installed over the air on one unit (ESP8285, 1 MB flash) that ran Tasmota 13.3.0.1. The pinout comes from the Tasmota template; the meter needed a voltage correction, see [calibration](#meter-calibration); its accuracy has not been compared with a reference meter.
 
 ## Features
 
@@ -71,6 +73,13 @@ In the ESPHome add-on use Install → Wirelessly, or on the command line:
 ```bash
 esphome run esphome/bw_shp5.yaml
 ```
+
+## Meter calibration
+
+With the meter's own coefficients the owner's unit showed 117.9 V on a 230 V mains. The YAML therefore multiplies voltage, power and energy by `voltage_factor` (1.95). To calibrate your unit, compare with a multimeter or plug-in power meter and set at the top of the YAML:
+
+- `voltage_factor` = old factor × real voltage / shown voltage
+- `current_factor` = old factor × real current / shown current (measure with a resistive load)
 
 ## Energy counters
 

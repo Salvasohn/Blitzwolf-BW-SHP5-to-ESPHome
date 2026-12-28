@@ -1,5 +1,10 @@
 # Changelog
 
+## 00.00.06 — 2026-12-28
+
+- Correct voltage, power and energy by a factor of 1.95 (117.9 V shown on 230 V mains). Not yet verified on hardware.
+- Add the product picture and the sponsor button.
+
 ## 00.00.05 — 2026-12-28
 
 - Replace "Energy" with "Energy Today", "Energy Yesterday" and "Energy Total" (kWh), kept across reboots. Not yet verified on hardware.

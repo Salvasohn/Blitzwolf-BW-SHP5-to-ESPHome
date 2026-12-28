@@ -33,10 +33,14 @@ From the [blakadder device notes](https://github.com/blakadder/templates/blob/ma
 - The meter reports invalid readings below 5 W.
 - Serial logging conflicts with the meter and can cause a boot loop.
 
+## Meter reading
+
+With ESPHome and no correction the owner's unit showed 117.9 V on a 230 V mains (2026-12-28). Probably the board's voltage divider differs from the one the meter coefficients assume; this was not checked on the board. The YAML applies a factor of 1.95.
+
 ## Open
 
 - LED colours.
-- Meter accuracy.
+- Meter accuracy, and whether current needs a correction.
 
 ## Safety
 
