@@ -3,8 +3,8 @@
 substitutions:
   name: bw-shp5
   friendly_name: "BlitzWolf SHP5"
-  firmware_version: "00.00.06"
-  # Meter calibration: new factor = old factor * reference value / shown value.
+  firmware_version: "00.00.07"
+  # Start values of the meter calibration, later adjustable in Home Assistant.
   # 1.95: the unit showed 117.9 V on a 230 V mains without it.
   voltage_factor: "1.95"
   current_factor: "1.0"
@@ -109,6 +109,46 @@ status_led:
     number: GPIO0
     inverted: true
 
+# Meter calibration: new factor = old factor * reference value / shown value.
+# Values set in Home Assistant are kept; the substitutions only apply until then.
+number:
+  - platform: template
+    name: "Voltage factor"
+    id: voltage_factor
+    entity_category: config
+    mode: box
+    min_value: 0.5
+    max_value: 3.0
+    step: 0.001
+    optimistic: true
+    restore_value: true
+    initial_value: ${voltage_factor}
+  - platform: template
+    name: "Current factor"
+    id: current_factor
+    entity_category: config
+    mode: box
+    min_value: 0.5
+    max_value: 3.0
+    step: 0.001
+    optimistic: true
+    restore_value: true
+    initial_value: ${current_factor}
+
+button:
+  - platform: template
+    name: "Reset energy"
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(energy_pending) = 0;
+          id(saved_total) = 0;
+          id(saved_today) = 0;
+          id(saved_yesterday) = 0;
+      - component.update: energy_today
+      - component.update: energy_yesterday
+      - component.update: energy_total
+
 # Local midnight for "Energy Today" and "Energy Yesterday" comes from Home Assistant.
 time:
   - platform: homeassistant
@@ -188,18 +228,17 @@ sensor:
     voltage:
       name: "Voltage"
       filters:
-        - multiply: ${voltage_factor}
+        - lambda: return x * id(voltage_factor).state;
         - throttle_average: 10s
     current:
       name: "Current"
       filters:
-        - multiply: ${current_factor}
+        - lambda: return x * id(current_factor).state;
         - throttle_average: 10s
     power:
       name: "Power"
       filters:
-        - multiply: ${voltage_factor}
-        - multiply: ${current_factor}
+        - lambda: return x * id(voltage_factor).state * id(current_factor).state;
         - throttle_average: 10s
     # Wh since boot; feeds the three energy sensors below.
     energy:
@@ -209,7 +248,7 @@ sensor:
         then:
           - lambda: |-
               if (x >= id(energy_last))
-                id(energy_pending) += (x - id(energy_last)) * ${voltage_factor} * ${current_factor};
+                id(energy_pending) += (x - id(energy_last)) * id(voltage_factor).state * id(current_factor).state;
               id(energy_last) = x;
   - platform: template
     name: "Energy Today"
