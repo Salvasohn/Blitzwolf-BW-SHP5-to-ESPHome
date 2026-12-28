@@ -25,7 +25,7 @@ Separate vendor or community templates, successful build, and physical hardware 
 
 Relays switch real loads: state the boot and restore behaviour of every relay change.
 
-**This repository is private** until the owner decides otherwise. Never commit private device dumps, Tasmota configuration backups, raw logs, secrets or private LAN/device identifiers. Keep third-party licenses and attribution intact. MIT applies to the project's own code/documentation only.
+**This repository is meant to be public**; there is no separate development repository. Never commit private device dumps, Tasmota configuration backups, raw logs, secrets or private LAN/device identifiers. Keep third-party licenses and attribution intact. MIT applies to the project's own code/documentation only.
 
 ## GitHub workflow (linear, immutable releases)
 
@@ -33,6 +33,6 @@ Relays switch real loads: state the boot and restore behaviour of every relay ch
 2. For a new PR, start from the newest relevant project commit, use a short `feature/<topic>` branch and squash own intermediate edits into one final commit before opening the PR. For an already-open PR, append exactly one cohesive task commit when practical; preserve tagged ancestors. Never rewrite, rebase or force-push published/tagged history.
 3. Each finalized milestone uses the next free `XX.XX.XX` VERSION, includes tests/docs/changelog, and receives an annotated immutable version tag by the workflow on that exact commit. Verify the tag object and target SHA. Versions start at 00.00.01. All tags are immutable.
 4. Verify expected head SHA before any ref update. On API failures reread actual state rather than retrying blindly. Before opening a new PR verify one commit against its actual base; for updates verify the parent is the prior actual head.
-5. **Never change main, merge/close a PR, flash or deploy without explicit owner approval.** Use fast-forward integration when preservation of both exact tagged SHAs and linear history is required; ordinary merge commits or squash/rebase merge change that property. Expose a conflict rather than choosing an unapproved merge strategy.
+5. **Never change master, merge/close a PR, flash or deploy without explicit owner approval.** Use fast-forward integration when preservation of both exact tagged SHAs and linear history is required; ordinary merge commits or squash/rebase merge change that property. Expose a conflict rather than choosing an unapproved merge strategy.
 6. PR descriptions contain a compact summary, versions, checks, risks, and links to the changelog/evidence; avoid appending duplicate full narratives. No passwords or raw logs.
 7. Test only relevant components locally. CI runs on PR source changes (not both same-repo push and PR). Review the CI summary, fetch full logs only for a specific failure or a necessary numeric result. A pending check must be reported as pending; never claim it passed. No automated deployment.

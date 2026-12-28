@@ -1,6 +1,6 @@
 # BlitzWolf BW-SHP5 hardware
 
-No function has been verified with ESPHome yet.
+ESPHome was installed over the air on the owner's unit on 2026-12-28. Results of single functions are not recorded.
 
 ## Owner's unit
 
@@ -35,7 +35,7 @@ From the [blakadder device notes](https://github.com/blakadder/templates/blob/ma
 
 ## Open
 
-- Which relay is which, button polarity, LED colours.
+- LED colours.
 - Meter accuracy.
 
 ## Safety

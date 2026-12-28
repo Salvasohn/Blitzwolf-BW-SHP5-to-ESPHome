@@ -1,5 +1,12 @@
 # Changelog
 
+## 00.00.04 — 2026-12-28
+
+- "ESPHome version" shows the version tag of this repository.
+- Documentation for public use; owner reports a successful installation.
+- Workflows follow the default branch `master`.
+- Commits 00.00.01 to 00.00.03 were re-created once with the owner as author, at the owner's request.
+
 ## 00.00.03 — 2026-12-27
 
 - Record the owner's unit: ESP8285, 1 MB flash, template as expected.
