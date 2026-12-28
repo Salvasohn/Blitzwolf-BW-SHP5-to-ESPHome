@@ -3,7 +3,7 @@ name: Offline ESPHome build
 # One CI run per pull request update; version tagging has its own push workflow.
 on:
   pull_request:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 permissions:

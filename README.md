@@ -1,47 +1,81 @@
 # BlitzWolf BW-SHP5 with ESPHome
 
-ESPHome firmware for the **BlitzWolf BW-SHP5** Wi-Fi plug (230 V socket, two USB ports, power metering). Independent project, not affiliated with BlitzWolf.
+ESPHome firmware for the **BlitzWolf BW-SHP5** Wi-Fi plug (EU 230 V socket, two USB ports, power metering). It can be installed over the air from Tasmota, without opening the plug. Independent community project, not affiliated with BlitzWolf.
 
-**State: builds, not yet installed on hardware.** Pinout and sources: [hardware](hardware/README.md).
+> **Mains voltage.** Use at your own risk. Never connect a serial adapter while the plug is connected to mains, see [hardware](hardware/README.md#safety).
+
+## Status
+
+Installed over the air on one unit (ESP8285, 1 MB flash) that ran Tasmota 13.3.0.1. The pinout comes from the Tasmota template; meter accuracy has not been compared with a reference meter.
 
 ## Features
 
 | Feature | Behaviour |
 | --- | --- |
-| Socket, USB | two switches; last state restored after a power cut |
+| Socket, USB | two switches; the last state is restored after a power cut |
 | Button | one press: socket; two presses: USB |
 | Metering | voltage, current, power, energy |
 | Offline | no reboot when Wi-Fi or Home Assistant is away; fallback access point `BW-SHP5 Setup` |
+| Version | the sensor "ESPHome version" shows the version tag of this repository |
 
-## Installation from Tasmota (over the air)
+## Requirements
 
-The plug stays closed. If the new firmware cannot be reached, the fallback access point is the way back; otherwise the unit has to be opened.
+- A BW-SHP5 running Tasmota. Installation from the manufacturer firmware is not covered here.
+- ESPHome 2026.12 or newer: the Home Assistant add-on or the command line.
 
-1. In the Tasmota console run `Backlog Status 2; Status 4; Template` and check the values against [hardware](hardware/README.md). Note the energy total if you need it: ESPHome starts at zero.
+## Configuration
+
+The whole firmware is one file, [`esphome/bw_shp5.yaml`](esphome/bw_shp5.yaml). It needs these secrets, see [`secrets.example.yaml`](esphome/secrets.example.yaml):
+
+| Secret | Meaning |
+| --- | --- |
+| `wifi_ssid`, `wifi_password` | your 2.4 GHz network |
+| `api_encryption_key` | 32 random bytes in base64, for Home Assistant |
+| `ota_password` | protects later updates |
+| `fallback_ap_password` | password of the access point, at least 8 characters |
+
+Do not use the example values on a real device. `name` and `friendly_name` can be changed at the top of the YAML.
+
+## Installation from Tasmota
+
+1. In the Tasmota console run `Backlog Status 2; Status 4; Template` and compare with [hardware](hardware/README.md). Note the energy total if you need it: ESPHome starts at zero.
 2. Save the Tasmota configuration (Configuration → Backup Configuration). It contains your Wi-Fi password: keep it private.
-3. Copy [`secrets.example.yaml`](esphome/secrets.example.yaml) to `esphome/secrets.yaml` and fill in real values. Check the Wi-Fi name and password twice.
-4. Build:
+3. Build the firmware. With the ESPHome add-on: create a device, replace its YAML with `bw_shp5.yaml`, add the secrets, then Install → Manual download → **OTA format**. With the command line, after copying the example to `esphome/secrets.yaml`:
 
 ```bash
 esphome compile esphome/bw_shp5.yaml
 ```
 
-5. Compress the firmware. The plain file (about 440 KB) does not fit into the free space next to Tasmota (364 KiB on the owner's unit); compressed it is about 320 KB.
+   The file is then `esphome/.esphome/build/bw-shp5/.pioenvs/bw-shp5/firmware.ota.bin`.
+
+4. Compress it with gzip (on Windows, for example with 7-Zip, archive format **gzip**). The result is about 320 KB and ends in `.bin.gz`.
 
 ```bash
-gzip -9 -k esphome/.esphome/build/bw-shp5/.pioenvs/bw-shp5/firmware.ota.bin
+gzip -9 -k firmware.ota.bin
 ```
 
-   With the ESPHome dashboard, download the "OTA format" file and compress it with gzip (on Windows, for example with 7-Zip, format gzip).
+5. Unplug all loads. In Tasmota choose Firmware Upgrade → file upload and select the `.bin.gz` file.
 
-6. In Tasmota, choose Firmware Upgrade → file upload and select the `.bin.gz` file.
+### "Not enough space"
 
-Later updates:
+Check that you selected the gzip file. If so, first upload [`tasmota-minimal.bin.gz`](http://ota.tasmota.com/tasmota/release/) of your Tasmota version the same way, wait for the restart, then upload the ESPHome file.
+
+### No connection afterwards
+
+The plug opens the access point `BW-SHP5 Setup`. Connect to it to correct the Wi-Fi data or to upload firmware. If that does not work, the unit has to be opened.
+
+## Updates
+
+In the ESPHome add-on use Install → Wirelessly, or on the command line:
 
 ```bash
 esphome run esphome/bw_shp5.yaml
 ```
 
-## Rules
+## Development
 
-[AGENTS.md](AGENTS.md). Changes: [CHANGELOG](CHANGELOG.md). Third-party material: [NOTICE](NOTICE.md). License: [MIT](LICENSE).
+CI builds the configuration with placeholder secrets on every pull request. Versions are listed in the [CHANGELOG](CHANGELOG.md) and tagged in git. Repository rules, also for AI agents: [AGENTS.md](AGENTS.md).
+
+## License
+
+Code and documentation: [MIT](LICENSE). Third-party material: [NOTICE](NOTICE.md).

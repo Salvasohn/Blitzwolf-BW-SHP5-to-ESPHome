@@ -1,9 +1,9 @@
 # BlitzWolf BW-SHP5: 230 V socket, two USB ports, power metering.
-# Pinout from the Tasmota template, not yet verified on hardware. See hardware/README.md.
+# Pinout from the Tasmota template, see hardware/README.md.
 substitutions:
   name: bw-shp5
   friendly_name: "BlitzWolf SHP5"
-  firmware_version: "00.00.03"
+  firmware_version: "00.00.04"
 
 esphome:
   name: ${name}
@@ -11,6 +11,11 @@ esphome:
   project:
     name: salvasohn.bw-shp5
     version: ${firmware_version}
+  on_boot:
+    then:
+      - text_sensor.template.publish:
+          id: version_text
+          state: ${firmware_version}
 
 # DOUT and a 1 MB layout: works whether the module is an ESP8285 or an ESP8266.
 esp8266:
@@ -129,5 +134,8 @@ text_sensor:
   - platform: wifi_info
     ip_address:
       name: "IP address"
-  - platform: version
+  # The version tag of this repository, not the ESPHome release.
+  - platform: template
     name: "ESPHome version"
+    id: version_text
+    entity_category: diagnostic
