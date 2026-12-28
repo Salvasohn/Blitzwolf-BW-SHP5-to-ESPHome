@@ -76,12 +76,16 @@ esphome run esphome/bw_shp5.yaml
 
 ## Meter calibration
 
-With the meter's own coefficients the owner's unit showed 117.9 V on a 230 V mains. The YAML therefore multiplies voltage, power and energy by `voltage_factor` (1.95). To calibrate your unit, compare with a multimeter or plug-in power meter and set at the top of the YAML:
+With the meter's own coefficients the owner's unit showed 117.9 V on a 230 V mains. The firmware therefore multiplies voltage, power and energy by the voltage factor (1.95 until changed). To calibrate your unit, compare with a multimeter or plug-in power meter and set in Home Assistant (device page, "Voltage factor" and "Current factor"):
 
-- `voltage_factor` = old factor × real voltage / shown voltage
-- `current_factor` = old factor × real current / shown current (measure with a resistive load)
+- Voltage factor = old factor × real voltage / shown voltage
+- Current factor = old factor × real current / shown current (measure with a resistive load)
+
+The values are kept across restarts and updates. The `voltage_factor` and `current_factor` substitutions in the YAML only set the start values.
 
 ## Energy counters
+
+The button "Reset energy" sets all three counters to zero.
 
 "Energy Today", "Energy Yesterday" and "Energy Total" are counted on the plug. The day changes at local midnight, using the time from Home Assistant; without it, "today" keeps counting. To limit flash wear the counters are saved every 15 minutes and before a restart or update, so a power cut loses at most 15 minutes. For the Home Assistant energy dashboard use "Energy Total".
 

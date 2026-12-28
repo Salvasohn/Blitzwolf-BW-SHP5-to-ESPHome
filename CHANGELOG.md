@@ -1,5 +1,11 @@
 # Changelog
 
+## 00.00.07 — 2026-12-28
+
+- "Voltage factor" and "Current factor" are adjustable in Home Assistant.
+- Button "Reset energy" clears today, yesterday and total.
+- Not yet verified on hardware.
+
 ## 00.00.06 — 2026-12-28
 
 - Correct voltage, power and energy by a factor of 1.95 (117.9 V shown on 230 V mains). Not yet verified on hardware.
